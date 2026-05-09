@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>স্টাডি ট্র্যাকার</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.4.0/dist/tabler-icons.min.css">
+<style>
+:root {
+  --bg: #07070f;
+  --bg2: #0e0e1a;
+  --bg3: #141422;
+  --bg4: #1c1c2e;
+  --bg5: #232338;
+  --blue: #2563eb;
+  --blue2: #3b82f6;
+  --blue3: #60a5fa;
+  --blue4: #93c5fd;
+  --blue5: #dbeafe;
+  --glow: rgba(37,99,235,0.35);
+  --text: #e8eaf6;
+  --text2: #94a3b8;
+  --text3: #475569;
+  --border: rgba(37,99,235,0.15);
+  --border2: rgba(37,99,235,0.3);
+  --green: #22c55e;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --purple: #a855f7;
+  --teal: #14b8a6;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-xs: 6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Hind Siliguri',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* Noise texture */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;opacity:.4;
+}
+
+/* Grid bg */
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(37,99,235,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37,99,235,.04) 1px, transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;z-index:0;
+}
+
+.app-wrapper{position:relative;z-index:1;display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  width:240px;min-height:100vh;
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;left:0;top:0;bottom:0;
+  z-index:100;
+  transition:transform .3s ease;
+}
+.sidebar-logo{
+  padding:28px 24px 20px;
+  border-bottom:1px solid var(--border);
+}
+.logo-icon{
+  width:42px;height:42px;
+  background:linear-gradient(135deg,var(--blue),var(--blue3));
+  border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;margin-bottom:10px;
+  box-shadow:0 0 20px var(--glow);
+}
+.logo-text{font-size:18px;font-weight:700;color:var(--text)}
+.logo-sub{font-size:12px;color:var(--text2);margin-top:2px}
+
+.nav-items{padding:16px 12px;flex:1}
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 14px;border-radius:var(--radius-sm);
+  cursor:pointer;color:var(--text2);
+  font-size:14px;font-weight:500;
+  transition:all .2s;margin-bottom:4px;
+  border:1px solid transparent;
+}
+.nav-item:hover{background:var(--bg4);color:var(--text)}
+.nav-item.active{
+  background:linear-gradient(135deg,rgba(37,99,235,.2),rgba(59,130,246,.1));
+  color:var(--blue3);
+  border-color:var(--border2);
+  box-shadow:inset 0 0 20px rgba(37,99,235,.05);
+}
+.nav-item i{font-size:18px}
+.nav-badge{
+  margin-left:auto;background:var(--blue);color:#fff;
+  font-size:10px;font-weight:700;padding:2px 7px;
+  border-radius:20px;font-family:'Space Mono',monospace;
+}
+
+.sidebar-footer{padding:16px 12px;border-top:1px solid var(--border)}
+.streak-widget{
+  background:linear-gradient(135deg,rgba(245,158,11,.15),rgba(245,158,11,.05));
+  border:1px solid rgba(245,158,11,.25);
+  border-radius:var(--radius-sm);padding:12px 14px;
+}
+.streak-label{font-size:11px;color:var(--amber);font-weight:600;letter-spacing:.5px;margin-bottom:6px}
+.streak-count{font-size:28px;font-weight:700;color:var(--amber);font-family:'Space Mono',monospace;line-height:1}
+.streak-sub{font-size:11px;color:var(--text2);margin-top:4px}
+
+/* MAIN */
+.main{margin-left:240px;flex:1;padding:0}
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(7,7,15,.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:16px 32px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.topbar-title{font-size:20px;font-weight:700;color:var(--text)}
+.topbar-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.date-chip{
+  background:var(--bg4);border:1px solid var(--border);
+  border-radius:8px;padding:8px 14px;
+  font-size:12px;color:var(--text2);
+  display:flex;align-items:center;gap:6px;
+}
+
+.content{padding:28px 32px}
+.section{display:none}
+.section.active{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:22px;
+  position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(59,130,246,.3),transparent);
+}
+.card-label{font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px}
+.card-value{font-size:32px;font-weight:700;color:var(--blue3);font-family:'Space Mono',monospace;line-height:1}
+.card-sub{font-size:12px;color:var(--text2);margin-top:6px}
+.card-glow{box-shadow:0 0 40px rgba(37,99,235,.08)}
+
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px}
+.full-col{margin-bottom:20px}
+
+/* TIMER */
+.timer-section{display:grid;grid-template-columns:1fr 1.4fr;gap:20px;margin-bottom:20px}
+.timer-wrap{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:32px;
+  display:flex;flex-direction:column;align-items:center;
+}
+.timer-ring-wrap{position:relative;width:200px;height:200px;margin-bottom:24px}
+.timer-ring-wrap svg{transform:rotate(-90deg);width:200px;height:200px}
+.ring-bg{fill:none;stroke:var(--bg5);stroke-width:10}
+.ring-fill{
+  fill:none;stroke:url(#ringGrad);stroke-width:10;
+  stroke-linecap:round;
+  stroke-dasharray:565;stroke-dashoffset:565;
+  transition:stroke-dashoffset .5s ease;
+  filter:drop-shadow(0 0 8px rgba(59,130,246,.6));
+}
+.timer-center{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  text-align:center;pointer-events:none;
+}
+.timer-time{font-size:36px;font-weight:700;color:var(--text);font-family:'Space Mono',monospace;letter-spacing:-1px}
+.timer-label{font-size:11px;color:var(--text3);margin-top:4px;letter-spacing:.5px}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 24px;border-radius:var(--radius-sm);
+  font-size:14px;font-weight:600;cursor:pointer;
+  font-family:'Hind Siliguri',sans-serif;
+  transition:all .2s;border:none;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--blue),var(--blue2));
+  color:#fff;box-shadow:0 4px 20px var(--glow);
+  width:100%;font-size:15px;padding:14px;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px var(--glow)}
+.btn-primary:active{transform:translateY(0)}
+.btn-stop{
+  background:rgba(239,68,68,.1);color:var(--red);
+  border:1px solid rgba(239,68,68,.3);width:100%;
+  font-size:15px;padding:14px;
+}
+.btn-stop:hover{background:rgba(239,68,68,.2)}
+.btn-outline{
+  background:transparent;color:var(--blue3);
+  border:1px solid var(--border2);
+}
+.btn-outline:hover{background:rgba(37,99,235,.1)}
+.btn-sm{padding:8px 16px;font-size:13px;border-radius:var(--radius-xs)}
+.btn-icon{width:36px;height:36px;padding:0;border-radius:var(--radius-xs);background:var(--bg4);border:1px solid var(--border);color:var(--text2)}
+.btn-icon:hover{color:var(--text);border-color:var(--border2)}
+
+/* SUBJECT CHIPS */
+.subject-list-timer{display:flex;flex-direction:column;gap:8px}
+.subject-chip{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;border-radius:var(--radius-sm);
+  background:var(--bg4);border:1px solid var(--border);
+  cursor:pointer;transition:all .2s;
+}
+.subject-chip:hover{border-color:var(--border2)}
+.subject-chip.active{
+  background:linear-gradient(135deg,rgba(37,99,235,.2),rgba(59,130,246,.1));
+  border-color:var(--blue2);
+}
+.s-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.s-info{flex:1}
+.s-name{font-size:14px;font-weight:600;color:var(--text)}
+.s-time{font-size:11px;color:var(--text2);margin-top:2px}
+.s-check{font-size:16px;color:var(--blue3);opacity:0;transition:opacity .2s}
+.subject-chip.active .s-check{opacity:1}
+
+/* PROGRESS BAR */
+.prog-bar{background:var(--bg4);border-radius:20px;overflow:hidden}
+.prog-fill{height:100%;border-radius:20px;transition:width .6s ease}
+.prog-fill-blue{background:linear-gradient(90deg,var(--blue),var(--blue3))}
+.prog-fill-green{background:linear-gradient(90deg,#16a34a,var(--green))}
+.prog-fill-amber{background:linear-gradient(90deg,#d97706,var(--amber))}
+
+/* QUOTE */
+.quote-card{
+  background:linear-gradient(135deg,rgba(37,99,235,.12),rgba(59,130,246,.06));
+  border:1px solid rgba(37,99,235,.25);
+  border-radius:var(--radius);padding:24px;
+  position:relative;overflow:hidden;
+  margin-bottom:20px;
+}
+.quote-bg{
+  position:absolute;top:-20px;left:16px;
+  font-size:120px;color:rgba(37,99,235,.08);
+  font-family:'Space Mono',monospace;line-height:1;pointer-events:none;
+}
+.quote-text{font-size:16px;line-height:1.7;color:var(--text);position:relative;font-weight:500}
+.quote-author{font-size:12px;color:var(--blue3);margin-top:10px;font-weight:600;position:relative}
+.quote-refresh{position:absolute;top:16px;right:16px}
+
+/* WEEK BARS */
+.week-bars{display:flex;align-items:flex-end;gap:8px;height:120px}
+.w-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.w-bar{
+  width:100%;border-radius:6px 6px 0 0;
+  min-height:4px;
+  background:linear-gradient(180deg,var(--blue2),var(--blue));
+  transition:height .6s cubic-bezier(.34,1.56,.64,1);
+  position:relative;cursor:pointer;
+}
+.w-bar.today{background:linear-gradient(180deg,var(--blue3),var(--blue2));
+  box-shadow:0 0 15px rgba(59,130,246,.4);}
+.w-bar.goal-met{background:linear-gradient(180deg,var(--green),#16a34a)}
+.w-bar-label{font-size:11px;color:var(--text3)}
+.w-bar-val{font-size:10px;color:var(--text2);font-family:'Space Mono',monospace}
+
+/* CALENDAR */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cal-month{font-size:16px;font-weight:700;color:var(--text)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-label{font-size:10px;color:var(--text3);text-align:center;padding:6px 0;font-weight:600;letter-spacing:.5px}
+.cal-day{
+  aspect-ratio:1;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;cursor:pointer;transition:all .2s;
+  font-weight:500;
+}
+.cal-day.empty{background:transparent}
+.cal-day.no-study{background:var(--bg4);color:var(--text3)}
+.cal-day.no-study:hover{background:var(--bg5);color:var(--text2)}
+.cal-day.studied{background:rgba(37,99,235,.2);color:var(--blue3);border:1px solid rgba(37,99,235,.3)}
+.cal-day.goal-met{background:rgba(34,197,94,.15);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+.cal-day.today{background:var(--blue);color:#fff;font-weight:700;box-shadow:0 0 15px var(--glow)}
+.cal-day.streak-day{outline:2px solid rgba(245,158,11,.4);outline-offset:2px}
+
+/* SESSION LOG */
+.session-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 0;border-bottom:1px solid var(--border);
+}
+.session-item:last-child{border-bottom:none}
+.session-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.session-name{font-size:14px;color:var(--text);flex:1}
+.session-dur{font-size:13px;font-weight:600;color:var(--blue3);font-family:'Space Mono',monospace}
+.session-time{font-size:11px;color:var(--text3)}
+
+/* SUBJECT STATS */
+.sub-stat{margin-bottom:14px}
+.sub-stat-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sub-stat-name{font-size:13px;color:var(--text);display:flex;align-items:center;gap:8px}
+.sub-stat-val{font-size:12px;color:var(--text2);font-family:'Space Mono',monospace}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);
+  backdrop-filter:blur(8px);z-index:200;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:20px;padding:28px;width:420px;max-width:95vw;
+  transform:scale(.95) translateY(10px);
+  transition:all .3s cubic-bezier(.34,1.56,.64,1);
+}
+.modal-overlay.open .modal{transform:scale(1) translateY(0)}
+.modal-title{font-size:18px;font-weight:700;color:var(--text);margin-bottom:20px;display:flex;align-items:center;justify-content:space-between}
+.input{
+  background:var(--bg4);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:12px 16px;
+  color:var(--text);font-size:14px;width:100%;
+  font-family:'Hind Siliguri',sans-serif;
+  outline:none;transition:border-color .2s;
+  margin-bottom:14px;
+}
+.input:focus{border-color:var(--blue2)}
+.color-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.clr{width:28px;height:28px;border-radius:50%;cursor:pointer;transition:all .2s;border:2px solid transparent}
+.clr.sel{border-color:#fff;transform:scale(1.2)}
+
+/* TOGGLE */
+.toggle-wrap{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)}
+.toggle-wrap:last-child{border-bottom:none}
+.toggle-info{}
+.toggle-label{font-size:14px;color:var(--text);font-weight:500}
+.toggle-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.toggle{width:48px;height:26px;background:var(--bg5);border-radius:13px;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--blue)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.toggle.on::after{transform:translateX(22px)}
+
+/* RANGE */
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;background:var(--bg4);border-radius:3px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--blue2);box-shadow:0 0 10px var(--glow);cursor:pointer}
+
+/* HAMBURGER */
+.hamburger{display:none;background:var(--bg4);border:1px solid var(--border);color:var(--text2);border-radius:8px;padding:8px;cursor:pointer;font-size:20px;line-height:1}
+
+/* LEGEND */
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)}
+.legend-dot{width:10px;height:10px;border-radius:3px}
+
+/* NOTIFICATION */
+.notif{
+  position:fixed;bottom:24px;right:24px;z-index:300;
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:12px;padding:14px 18px;
+  display:flex;align-items:center;gap:10px;
+  font-size:13px;color:var(--text);
+  box-shadow:0 8px 32px rgba(0,0,0,.5);
+  transform:translateY(20px);opacity:0;
+  transition:all .3s;max-width:300px;
+}
+.notif.show{transform:translateY(0);opacity:1}
+.notif-icon{font-size:18px}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .hamburger{display:flex;align-items:center}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .timer-section{grid-template-columns:1fr}
+  .two-col{grid-template-columns:1fr}
+  .three-col{grid-template-columns:1fr}
+  .content{padding:16px}
+  .topbar{padding:12px 16px}
+}
+@media(max-width:500px){
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .card-value{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div class="app-wrapper">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">📚</div>
+      <div class="logo-text">স্টাডি ট্র্যাকার</div>
+      <div class="logo-sub">তোমার পড়াশোনার সাথী</div>
+    </div>
+    <nav class="nav-items">
+      <div class="nav-item active" onclick="showSection('dashboard',this)">
+        <i class="ti ti-layout-dashboard"></i> ড্যাশবোর্ড
+      </div>
+      <div class="nav-item" onclick="showSection('timer',this)">
+        <i class="ti ti-player-play"></i> টাইমার
+        <span class="nav-badge" id="nav-timer-badge" style="display:none">চলছে</span>
+      </div>
+      <div class="nav-item" onclick="showSection('stats',this)">
+        <i class="ti ti-chart-bar"></i> পরিসংখ্যান
+      </div>
+      <div class="nav-item" onclick="showSection('calendar',this)">
+        <i class="ti ti-calendar"></i> ক্যালেন্ডার
+      </div>
+      <div class="nav-item" onclick="showSection('subjects',this)">
+        <i class="ti ti-books"></i> বিষয়সমূহ
+      </div>
+      <div class="nav-item" onclick="showSection('settings',this)">
+        <i class="ti ti-settings"></i> সেটিংস
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="streak-widget">
+        <div class="streak-label">🔥 টানা পড়ার রেকর্ড</div>
+        <div class="streak-count" id="sidebar-streak">০</div>
+        <div class="streak-sub">দিন ধরে পড়ছো</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="hamburger" onclick="toggleSidebar()"><i class="ti ti-menu-2"></i></button>
+        <div>
+          <div class="topbar-title" id="topbar-title">ড্যাশবোর্ড</div>
+          <div class="topbar-sub" id="topbar-sub"></div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="date-chip"><i class="ti ti-calendar" style="font-size:14px"></i><span id="top-date"></span></div>
+        <button class="btn btn-outline btn-sm" onclick="openAddSubject()"><i class="ti ti-plus" style="font-size:14px"></i> বিষয়</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <section class="section active" id="section-dashboard">
+        <div class="quote-card" id="quote-card">
+          <div class="quote-bg">"</div>
+          <div style="position:relative">
+            <div class="quote-text" id="quote-text">জ্ঞান অর্জনের কোনো শেষ নেই, প্রতিদিন একটু একটু করে এগিয়ে যাও।</div>
+            <div class="quote-author" id="quote-author">— অ্যাপ অনুপ্রেরণা</div>
+          </div>
+          <button class="btn btn-icon quote-refresh" onclick="nextQuote()" title="নতুন উক্তি"><i class="ti ti-refresh"></i></button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="card card-glow">
+            <div class="card-label">আজকের পড়া</div>
+            <div class="card-value" id="d-today">০ঘ</div>
+            <div class="card-sub" id="d-today-min">০ মিনিট</div>
+          </div>
+          <div class="card">
+            <div class="card-label">সাপ্তাহিক</div>
+            <div class="card-value" id="d-week">০ঘ</div>
+            <div class="card-sub">এই সপ্তাহ</div>
+          </div>
+          <div class="card">
+            <div class="card-label">মাসিক মোট</div>
+            <div class="card-value" id="d-month">০ঘ</div>
+            <div class="card-sub">এই মাস</div>
+          </div>
+          <div class="card">
+            <div class="card-label">🔥 স্ট্রিক</div>
+            <div class="card-value" style="color:var(--amber)" id="d-streak">০</div>
+            <div class="card-sub">দিন</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-label" style="margin-bottom:12px">আজকের লক্ষ্য</div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+              <span style="font-size:13px;color:var(--text2)" id="goal-prog-text">০ / ৪ ঘণ্টা</span>
+              <span style="font-size:16px;font-weight:700;color:var(--blue3);font-family:'Space Mono',monospace" id="goal-pct">০%</span>
+            </div>
+            <div class="prog-bar" style="height:10px">
+              <div class="prog-fill prog-fill-blue" id="goal-bar" style="width:0%"></div>
+            </div>
+            <div style="margin-top:16px">
+              <div class="card-label" style="margin-bottom:10px">এই সপ্তাহ</div>
+              <div class="week-bars" id="week-bars"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label" style="margin-bottom:12px">বিষয়ভিত্তিক পড়া (আজ)</div>
+            <div id="dash-subject-breakdown">
+              <div style="text-align:center;padding:20px;color:var(--text3);font-size:13px">আজ এখনো কোনো পড়া হয়নি</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <div class="card-label">সাম্প্রতিক সেশন</div>
+            <button class="btn btn-outline btn-sm" onclick="showSection('timer',document.querySelector('.nav-item:nth-child(2)'))">
+              <i class="ti ti-plus" style="font-size:13px"></i> নতুন সেশন
+            </button>
+          </div>
+          <div id="recent-sessions"><div style="color:var(--text3);font-size:13px;padding:10px 0">কোনো সেশন নেই। পড়া শুরু করুন!</div></div>
+        </div>
+      </section>
+
+      <!-- TIMER -->
+      <section class="section" id="section-timer">
+        <div class="timer-section">
+          <div class="timer-wrap">
+            <div class="timer-ring-wrap">
+              <svg viewBox="0 0 200 200">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" style="stop-color:#2563eb"/>
+                    <stop offset="100%" style="stop-color:#60a5fa"/>
+                  </linearGradient>
+                </defs>
+                <circle class="ring-bg" cx="100" cy="100" r="90"/>
+                <circle class="ring-fill" id="ring-arc" cx="100" cy="100" r="90"/>
+              </svg>
+              <div class="timer-center">
+                <div class="timer-time" id="timer-display">০০:০০:০০</div>
+                <div class="timer-label" id="timer-status">প্রস্তুত</div>
+              </div>
+            </div>
+            <div id="timer-btns" style="width:100%">
+              <button class="btn btn-primary" onclick="startTimer()" id="start-btn">
+                <i class="ti ti-player-play"></i> পড়া শুরু করুন
+              </button>
+            </div>
+            <div id="stop-btn-area" style="display:none;width:100%;margin-top:10px">
+              <button class="btn btn-stop" onclick="stopTimer()">
+                <i class="ti ti-square"></i> সেশন শেষ করুন
+              </button>
+            </div>
+            <div style="margin-top:16px;width:100%;text-align:center;font-size:12px;color:var(--text3)" id="today-timer-total"></div>
+          </div>
+
+          <div class="card" style="height:fit-content">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+              <div class="card-label">বিষয় বেছে নিন</div>
+              <button class="btn btn-icon btn-sm" onclick="openAddSubject()"><i class="ti ti-plus"></i></button>
+            </div>
+            <div class="subject-list-timer" id="subject-selector"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label" style="margin-bottom:14px">আজকের সেশনসমূহ</div>
+          <div id="today-sessions"></div>
+        </div>
+      </section>
+
+      <!-- STATS -->
+      <section class="section" id="section-stats">
+        <div class="three-col">
+          <div class="card" style="text-align:center">
+            <div class="card-label">এই মাসে মোট</div>
+            <div class="card-value" id="st-month">০ঘ</div>
+            <div class="card-sub">ঘণ্টা পড়েছো</div>
+          </div>
+          <div class="card" style="text-align:center">
+            <div class="card-label">দৈনিক গড়</div>
+            <div class="card-value" style="color:var(--green)" id="st-avg">০ঘ</div>
+            <div class="card-sub">প্রতিদিন</div>
+          </div>
+          <div class="card" style="text-align:center">
+            <div class="card-label">সর্বোচ্চ স্ট্রিক</div>
+            <div class="card-value" style="color:var(--amber)" id="st-streak">০</div>
+            <div class="card-sub">দিন একটানা</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-label" style="margin-bottom:14px">সাপ্তাহিক বিশ্লেষণ</div>
+            <div id="week-detail-stats"></div>
+          </div>
+          <div class="card">
+            <div class="card-label" style="margin-bottom:14px">বিষয়ভিত্তিক মোট সময়</div>
+            <div id="subject-stats-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <div class="card-label">লক্ষ্য পূরণের হার</div>
+            <span style="font-size:18px;font-weight:700;color:var(--green);font-family:'Space Mono',monospace" id="st-goal-rate">০%</span>
+          </div>
+          <div class="prog-bar" style="height:14px"><div class="prog-fill prog-fill-green" id="st-goal-bar" style="width:0%"></div></div>
+          <div style="font-size:12px;color:var(--text3);margin-top:8px" id="st-goal-sub">এখন পর্যন্ত কোনো রেকর্ড নেই</div>
+        </div>
+      </section>
+
+      <!-- CALENDAR -->
+      <section class="section" id="section-calendar">
+        <div class="card full-col">
+          <div class="cal-header">
+            <button class="btn btn-icon" onclick="changeMonth(-1)"><i class="ti ti-chevron-left"></i></button>
+            <div class="cal-month" id="cal-title">মে ২০২৫</div>
+            <button class="btn btn-icon" onclick="changeMonth(1)"><i class="ti ti-chevron-right"></i></button>
+          </div>
+          <div class="cal-grid" id="cal-labels"></div>
+          <div class="cal-grid" style="margin-top:4px" id="cal-grid"></div>
+          <div class="legend">
+            <div class="legend-item"><div class="legend-dot" style="background:rgba(37,99,235,.2);border:1px solid rgba(37,99,235,.3)"></div>পড়েছি</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>আজ</div>
+            <div class="legend-item"><div class="legend-dot" style="background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3)"></div>লক্ষ্য পূরণ</div>
+            <div class="legend-item"><div class="legend-dot" style="outline:2px solid rgba(245,158,11,.4);background:var(--bg4)"></div>স্ট্রিক</div>
+          </div>
+        </div>
+        <div class="card" id="cal-detail" style="display:none">
+          <div class="card-label" id="cal-detail-title"></div>
+          <div id="cal-detail-body" style="margin-top:10px"></div>
+        </div>
+      </section>
+
+      <!-- SUBJECTS -->
+      <section class="section" id="section-subjects">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+            <div class="card-label">সকল বিষয়</div>
+            <button class="btn btn-primary btn-sm" onclick="openAddSubject()"><i class="ti ti-plus"></i> নতুন বিষয়</button>
+          </div>
+          <div id="subject-full-list"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="section" id="section-settings">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-label" style="margin-bottom:16px">দৈনিক পড়ার লক্ষ্য</div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px">
+              <span style="color:var(--text2);font-size:14px">প্রতিদিন কত ঘণ্টা পড়বো?</span>
+              <span style="font-size:24px;font-weight:700;color:var(--blue3);font-family:'Space Mono',monospace" id="goal-disp">৪ঘ</span>
+            </div>
+            <input type="range" min="1" max="12" value="4" id="goal-slider" oninput="updateGoal(this.value)">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:6px">
+              <span>১ঘ</span><span>৬ঘ</span><span>১২ঘ</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label" style="margin-bottom:16px">অ্যাপ সেটিংস</div>
+            <div class="toggle-wrap">
+              <div class="toggle-info">
+                <div class="toggle-label">অনুপ্রেরণামূলক উক্তি</div>
+                <div class="toggle-sub">প্রতিদিন নতুন উক্তি দেখাবে</div>
+              </div>
+              <div class="toggle on" id="tog-quotes" onclick="toggleSetting('quotes',this)"></div>
+            </div>
+            <div class="toggle-wrap">
+              <div class="toggle-info">
+                <div class="toggle-label">স্ট্রিক নোটিফিকেশন</div>
+                <div class="toggle-sub">পড়া না হলে মনে করাবে</div>
+              </div>
+              <div class="toggle on" id="tog-streak" onclick="toggleSetting('streak_notif',this)"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-label" style="margin-bottom:16px">ডেটা ব্যবস্থাপনা</div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn btn-outline" onclick="exportData()"><i class="ti ti-download"></i> ডেটা রপ্তানি</button>
+            <button class="btn" style="background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.25)" onclick="clearAllData()"><i class="ti ti-trash"></i> সব ডেটা মুছুন</button>
+          </div>
+        </div>
+        <div class="card" style="text-align:center;padding:32px">
+          <div style="font-size:48px;margin-bottom:12px">📚</div>
+          <div style="font-size:20px;font-weight:700;color:var(--text)">স্টাডি ট্র্যাকার</div>
+          <div style="font-size:13px;color:var(--text3);margin-top:6px">সংস্করণ ১.০ • বাংলা ভাষা • ডার্ক মোড</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:4px">তোমার পড়াশোনার বিশ্বস্ত সাথী</div>
+        </div>
+      </section>
+
+    </div><!-- /content -->
+  </main>
+</div>
+
+<!-- ADD SUBJECT MODAL -->
+<div class="modal-overlay" id="modal-add-subject">
+  <div class="modal">
+    <div class="modal-title">
+      নতুন বিষয় যোগ করুন
+      <button class="btn btn-icon" onclick="closeModal('modal-add-subject')"><i class="ti ti-x"></i></button>
+    </div>
+    <input class="input" placeholder="বিষয়ের নাম (যেমন: গণিত, পদার্থবিজ্ঞান)" id="new-sub-name">
+    <div style="font-size:12px;color:var(--text2);margin-bottom:8px">রং বেছে নিন:</div>
+    <div class="color-row" id="color-picker-row"></div>
+    <button class="btn btn-primary" onclick="addSubject()"><i class="ti ti-check"></i> বিষয় যোগ করুন</button>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif">
+  <span class="notif-icon" id="notif-icon">✓</span>
+  <span id="notif-text">সেশন সংরক্ষিত!</span>
+</div>
+
+<script>
+const COLORS=['#3b82f6','#22c55e','#f59e0b','#a855f7','#ef4444','#14b8a6','#f97316','#ec4899','#06b6d4','#84cc16'];
+const BN=['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+const BN_MONTHS=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const BN_DAYS=['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'];
+const BN_DAYS_FULL=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+const QUOTES=[
+  {t:'প্রতিটি মহান কাজ শুরু হয়েছিল একটি ছোট্ট পদক্ষেপ দিয়ে।',a:'— অজানা'},
+  {t:'আজকের পরিশ্রম আগামীর সাফল্য।',a:'— বাংলা প্রবাদ'},
+  {t:'যে পড়তে পারে না, সে জ্ঞান অর্জন করতে পারে না।',a:'— রবীন্দ্রনাথ ঠাকুর'},
+  {t:'সাফল্য তাদের কাছে আসে যারা থামে না।',a:'— অজানা'},
+  {t:'শিক্ষা হলো সেই আলো যা অন্ধকার দূর করে।',a:'— অ্যাপ অনুপ্রেরণা'},
+  {t:'প্রতিদিন একটু একটু উন্নতিই দীর্ঘমেয়াদে বড় সাফল্য এনে দেয়।',a:'— অজানা'},
+  {t:'মেধা নয়, অধ্যবসায়ই সাফল্যের চাবিকাঠি।',a:'— কাজী নজরুল ইসলাম'},
+  {t:'স্বপ্ন দেখো, কিন্তু সেই স্বপ্ন পূরণের জন্য কাজ করো।',a:'— ড. এ.পি.জে আবদুল কালাম'},
+  {t:'জ্ঞানই শক্তি।',a:'— ফ্রান্সিস বেকন'},
+  {t:'বই হলো মানুষের সেরা বন্ধু।',a:'— বাংলা প্রবাদ'},
+];
+
+function bn(n){return String(Math.round(n)).replace(/[0-9]/g,d=>BN[d])}
+function fmtSecs(s){const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;return`${bn(String(h).padStart(2,'0'))}:${bn(String(m).padStart(2,'0'))}:${bn(String(sec).padStart(2,'0'))}`}
+function fmtHrs(s){return`${bn(Math.floor(s/3600))}ঘ`}
+function fmtHrMin(s){return`${bn(Math.floor(s/3600))}ঘ ${bn(Math.floor((s%3600)/60))}ম`}
+function todayKey(){return new Date().toISOString().slice(0,10)}
+
+function load(){try{return JSON.parse(localStorage.getItem('strack_v2'))||def()}catch{return def()}}
+function def(){return{subjects:[
+  {id:1,name:'গণিত',color:'#3b82f6'},{id:2,name:'ইংরেজি',color:'#22c55e'},
+  {id:3,name:'বাংলা',color:'#f59e0b'},{id:4,name:'আইসিটি',color:'#a855f7'},
+  {id:5,name:'পদার্থবিজ্ঞান',color:'#14b8a6'},
+],days:{},goal:4,settings:{quotes:true,streak_notif:true},nextId:6}}
+function save(){localStorage.setItem('strack_v2',JSON.stringify(state))}
+
+let state=load();
+let timerIv=null,timerSecs=0,activeSubId=null,sessionStart=null;
+let calY=new Date().getFullYear(),calM=new Date().getMonth();
+let selColor=COLORS[0],quoteIdx=new Date().getDate()%QUOTES.length;
+
+function dayData(k){if(!state.days[k])state.days[k]={totalSecs:0,sessions:[],goalMet:false};return state.days[k]}
+function todayData(){return dayData(todayKey())}
+function todayTotal(){return todayData().totalSecs+(timerIv?timerSecs:0)}
+
+// UI
+function showSection(id,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('section-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  const titles={dashboard:'ড্যাশবোর্ড',timer:'পড়ার টাইমার',stats:'পরিসংখ্যান',calendar:'ক্যালেন্ডার',subjects:'বিষয়সমূহ',settings:'সেটিংস'};
+  document.getElementById('topbar-title').textContent=titles[id]||'';
+  const subs={dashboard:'তোমার পড়ার সারসংক্ষেপ',timer:'সেশন শুরু করুন',stats:'বিস্তারিত বিশ্লেষণ',calendar:'পূর্ববর্তী রেকর্ড',subjects:'সকল বিষয় পরিচালনা',settings:'ব্যক্তিগতকরণ'};
+  document.getElementById('topbar-sub').textContent=subs[id]||'';
+  if(id==='dashboard')renderDash();
+  if(id==='timer')renderTimer();
+  if(id==='stats')renderStats();
+  if(id==='calendar')renderCal();
+  if(id==='subjects')renderSubjectPage();
+  if(id==='settings')renderSettings();
+  if(window.innerWidth<=900)document.getElementById('sidebar').classList.remove('open');
+}
+
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open')}
+
+// DATE
+function setDates(){
+  const now=new Date();
+  document.getElementById('top-date').textContent=`${bn(now.getDate())} ${BN_MONTHS[now.getMonth()]}, ${BN_DAYS_FULL[now.getDay()]}`;
+  document.getElementById('topbar-sub').textContent='তোমার পড়ার সারসংক্ষেপ';
+}
+
+// QUOTES
+function nextQuote(){quoteIdx=(quoteIdx+1)%QUOTES.length;applyQuote()}
+function applyQuote(){
+  const q=QUOTES[quoteIdx];
+  document.getElementById('quote-text').textContent=q.t;
+  document.getElementById('quote-author').textContent=q.a;
+}
+
+// TIMER
+function startTimer(){
+  if(!activeSubId){showNotif('⚠️','প্রথমে একটি বিষয় বেছে নিন');return}
+  if(timerIv)return;
+  timerSecs=0;sessionStart=Date.now();
+  document.getElementById('start-btn').style.display='none';
+  document.getElementById('stop-btn-area').style.display='block';
+  document.getElementById('timer-status').textContent='পড়া চলছে...';
+  document.getElementById('timer-status').style.color='var(--green)';
+  document.getElementById('nav-timer-badge').style.display='';
+  timerIv=setInterval(tickTimer,1000);
+}
+function tickTimer(){
+  timerSecs=Math.floor((Date.now()-sessionStart)/1000);
+  document.getElementById('timer-display').textContent=fmtSecs(timerSecs);
+  const goal=state.goal*3600;
+  const total=todayData().totalSecs+timerSecs;
+  const pct=Math.min(1,total/goal);
+  document.getElementById('ring-arc').style.strokeDashoffset=565-(565*pct);
+}
+function stopTimer(){
+  if(!timerIv)return;
+  clearInterval(timerIv);timerIv=null;
+  const dd=todayData();
+  dd.totalSecs+=timerSecs;
+  dd.sessions.push({subjectId:activeSubId,secs:timerSecs,time:new Date().toISOString()});
+  if(dd.totalSecs>=state.goal*3600)dd.goalMet=true;
+  save();timerSecs=0;
+  document.getElementById('timer-display').textContent='০০:০০:০০';
+  document.getElementById('timer-status').textContent='সেশন সংরক্ষিত ✓';
+  document.getElementById('timer-status').style.color='var(--blue3)';
+  document.getElementById('stop-btn-area').style.display='none';
+  document.getElementById('start-btn').style.display='flex';
+  document.getElementById('nav-timer-badge').style.display='none';
+  document.getElementById('ring-arc').style.strokeDashoffset=565;
+  showNotif('✓',`${fmtHrMin(timerSecs)} সেশন সংরক্ষিত হয়েছে`);
+  setTimeout(()=>document.getElementById('timer-status').textContent='প্রস্তুত',2500);
+  renderTimer();updateSidebarStreak();
+}
+
+// RENDER TIMER
+function renderTimer(){
+  const el=document.getElementById('subject-selector');el.innerHTML='';
+  state.subjects.forEach(s=>{
+    el.innerHTML+=`<div class="subject-chip${activeSubId===s.id?' active':''}" onclick="selectSub(${s.id})" id="schip-${s.id}">
+      <div class="s-dot" style="background:${s.color}"></div>
+      <div class="s-info">
+        <div class="s-name">${s.name}</div>
+        <div class="s-time">${fmtHrMin(calcSubTotal(s.id))}</div>
+      </div>
+      <i class="ti ti-check s-check"></i>
+    </div>`;
+  });
+  renderTodaySessions();
+  const ts=todayTotal();
+  document.getElementById('today-timer-total').textContent=`আজকের মোট: ${fmtHrMin(ts)}`;
+}
+function selectSub(id){if(timerIv)return;activeSubId=id;renderTimer()}
+function calcSubTotal(id){let t=0;Object.values(state.days).forEach(d=>d.sessions.forEach(s=>{if(s.subjectId===id)t+=s.secs}));if(timerIv&&activeSubId===id)t+=timerSecs;return t}
+function renderTodaySessions(){
+  const el=document.getElementById('today-sessions');
+  const sessions=[...todayData().sessions];
+  if(!sessions.length){el.innerHTML=`<div style="color:var(--text3);font-size:13px;padding:10px 0">আজ এখনো কোনো সেশন হয়নি।</div>`;return}
+  el.innerHTML=sessions.slice(-8).reverse().map(s=>{
+    const sub=state.subjects.find(x=>x.id===s.subjectId)||{name:'অজানা',color:'#888'};
+    const t=new Date(s.time);const hm=`${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')}`;
+    return`<div class="session-item">
+      <div class="session-dot" style="background:${sub.color}"></div>
+      <div class="session-name">${sub.name}</div>
+      <div class="session-time">${hm}</div>
+      <div class="session-dur">${fmtHrMin(s.secs)}</div>
+    </div>`
+  }).join('');
+}
+
+// DASHBOARD
+function renderDash(){
+  applyQuote();
+  const ts=todayTotal();
+  document.getElementById('d-today').textContent=fmtHrs(ts);
+  document.getElementById('d-today-min').textContent=`${bn(Math.floor((ts%3600)/60))} মিনিট`;
+  const ws=calcWeekTotal();
+  document.getElementById('d-week').textContent=fmtHrs(ws);
+  let ms=0;const now=new Date();
+  Object.entries(state.days).forEach(([k,d])=>{if(k.slice(0,7)===now.toISOString().slice(0,7))ms+=d.totalSecs});
+  document.getElementById('d-month').textContent=fmtHrs(ms);
+  const streak=calcStreak();
+  document.getElementById('d-streak').textContent=bn(streak);
+  const goal=state.goal*3600;const pct=Math.min(100,Math.round(ts/goal*100));
+  document.getElementById('goal-prog-text').textContent=`${fmtHrMin(ts)} / ${bn(state.goal)} ঘণ্টা`;
+  document.getElementById('goal-pct').textContent=`${bn(pct)}%`;
+  document.getElementById('goal-bar').style.width=pct+'%';
+  renderWeekBars();renderDashSubjects();renderRecentSessions();
+}
+
+function renderWeekBars(){
+  const el=document.getElementById('week-bars');el.innerHTML='';
+  const today=new Date();const days=[];
+  for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);days.push(d)}
+  const maxS=Math.max(...days.map(d=>dayData(d.toISOString().slice(0,10)).totalSecs),1);
+  days.forEach(d=>{
+    const k=d.toISOString().slice(0,10);const s=dayData(k).totalSecs+(k===todayKey()&&timerIv?timerSecs:0);
+    const pct=Math.round(s/maxS*100);const isToday=k===todayKey();const gm=dayData(k).goalMet;
+    el.innerHTML+=`<div class="w-col">
+      <div class="w-bar${isToday?' today':''}${gm?' goal-met':''}" style="height:${Math.max(4,pct*0.9)}px" title="${fmtHrMin(s)}"></div>
+      <div class="w-bar-label">${BN_DAYS[d.getDay()]}</div>
+      <div class="w-bar-val">${s>300?fmtHrs(s):''}</div>
+    </div>`;
+  });
+}
+
+function renderDashSubjects(){
+  const el=document.getElementById('dash-subject-breakdown');
+  const ts=todayTotal();const by=calcTodayBySubject();
+  if(!Object.keys(by).length){el.innerHTML=`<div style="text-align:center;padding:20px;color:var(--text3);font-size:13px">আজ এখনো কোনো পড়া হয়নি</div>`;return}
+  el.innerHTML='';
+  Object.entries(by).sort((a,b)=>b[1]-a[1]).forEach(([id,s])=>{
+    const sub=state.subjects.find(x=>x.id==id);if(!sub)return;
+    const pct=ts>0?Math.round(s/ts*100):0;
+    el.innerHTML+=`<div class="sub-stat">
+      <div class="sub-stat-top">
+        <div class="sub-stat-name"><span class="s-dot" style="background:${sub.color}"></span>${sub.name}</div>
+        <div class="sub-stat-val">${fmtHrMin(s)}</div>
+      </div>
+      <div class="prog-bar" style="height:6px"><div class="prog-fill" style="width:${pct}%;background:${sub.color}"></div></div>
+    </div>`;
+  });
+}
+
+function calcTodayBySubject(){
+  const map={};todayData().sessions.forEach(s=>{if(!map[s.subjectId])map[s.subjectId]=0;map[s.subjectId]+=s.secs});
+  if(timerIv&&activeSubId){if(!map[activeSubId])map[activeSubId]=0;map[activeSubId]+=timerSecs}
+  return map;
+}
+
+function renderRecentSessions(){
+  const el=document.getElementById('recent-sessions');
+  const all=[];
+  Object.entries(state.days).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,3).forEach(([k,d])=>{
+    d.sessions.forEach(s=>all.push({...s,dayKey:k}));
+  });
+  if(!all.length){el.innerHTML=`<div style="color:var(--text3);font-size:13px">কোনো সেশন নেই। পড়া শুরু করুন!</div>`;return}
+  el.innerHTML=all.slice(-6).reverse().map(s=>{
+    const sub=state.subjects.find(x=>x.id===s.subjectId)||{name:'অজানা',color:'#888'};
+    const t=new Date(s.time);
+    return`<div class="session-item">
+      <div class="session-dot" style="background:${sub.color}"></div>
+      <div class="session-name">${sub.name}</div>
+      <div class="session-time">${t.getDate()}/${t.getMonth()+1}</div>
+      <div class="session-dur">${fmtHrMin(s.secs)}</div>
+    </div>`
+  }).join('');
+}
+
+function calcWeekTotal(){
+  let t=0;const today=new Date();
+  for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);t+=dayData(d.toISOString().slice(0,10)).totalSecs}
+  return t+(timerIv?timerSecs:0);
+}
+
+function calcStreak(){
+  let s=0;const today=new Date();
+  for(let i=0;i<365;i++){const d=new Date(today);d.setDate(d.getDate()-i);const k=d.toISOString().slice(0,10);if(dayData(k).totalSecs>0||(k===todayKey()&&timerSecs>0))s++;else break}
+  return s;
+}
+
+function updateSidebarStreak(){document.getElementById('sidebar-streak').textContent=bn(calcStreak())}
+
+// STATS
+function renderStats(){
+  const now=new Date();let ms=0;
+  Object.entries(state.days).forEach(([k,d])=>{if(k.slice(0,7)===now.toISOString().slice(0,7))ms+=d.totalSecs});
+  document.getElementById('st-month').textContent=fmtHrs(ms);
+  document.getElementById('st-streak').textContent=bn(calcStreak());
+  const days7=[];for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);days7.push(d)}
+  const w7=days7.reduce((a,d)=>a+dayData(d.toISOString().slice(0,10)).totalSecs,0);
+  document.getElementById('st-avg').textContent=fmtHrs(w7/7);
+  const wEl=document.getElementById('week-detail-stats');wEl.innerHTML='';
+  const mx=Math.max(...days7.map(d=>dayData(d.toISOString().slice(0,10)).totalSecs),1);
+  days7.forEach(d=>{
+    const k=d.toISOString().slice(0,10);const s=dayData(k).totalSecs;
+    const pct=Math.round(s/mx*100);
+    wEl.innerHTML+=`<div class="sub-stat">
+      <div class="sub-stat-top">
+        <div class="sub-stat-name">${BN_DAYS[d.getDay()]} ${bn(d.getDate())}</div>
+        <div class="sub-stat-val">${fmtHrMin(s)}</div>
+      </div>
+      <div class="prog-bar" style="height:7px"><div class="prog-fill prog-fill-blue" style="width:${pct}%"></div></div>
+    </div>`;
+  });
+  const sEl=document.getElementById('subject-stats-list');sEl.innerHTML='';
+  let allT=0;state.subjects.forEach(s=>allT+=calcSubTotal(s.id));
+  [...state.subjects].sort((a,b)=>calcSubTotal(b.id)-calcSubTotal(a.id)).forEach(s=>{
+    const st=calcSubTotal(s.id);const pct=allT>0?Math.round(st/allT*100):0;
+    sEl.innerHTML+=`<div class="sub-stat">
+      <div class="sub-stat-top">
+        <div class="sub-stat-name"><span class="s-dot" style="background:${s.color}"></span>${s.name}</div>
+        <div class="sub-stat-val">${fmtHrMin(st)} · ${bn(pct)}%</div>
+      </div>
+      <div class="prog-bar" style="height:6px"><div class="prog-fill" style="width:${pct}%;background:${s.color}"></div></div>
+    </div>`;
+  });
+  const allD=Object.values(state.days);const gd=allD.filter(d=>d.goalMet).length;
+  const rate=allD.length>0?Math.round(gd/allD.length*100):0;
+  document.getElementById('st-goal-rate').textContent=`${bn(rate)}%`;
+  document.getElementById('st-goal-bar').style.width=rate+'%';
+  document.getElementById('st-goal-sub').textContent=`${bn(allD.length)} দিনের মধ্যে ${bn(gd)} দিন লক্ষ্য পূরণ হয়েছে`;
+}
+
+// CALENDAR
+function renderCal(){
+  document.getElementById('cal-title').textContent=`${BN_MONTHS[calM]} ${bn(calY)}`;
+  const lEl=document.getElementById('cal-labels');lEl.innerHTML='';
+  BN_DAYS.forEach(d=>lEl.innerHTML+=`<div class="cal-label">${d}</div>`);
+  const gEl=document.getElementById('cal-grid');gEl.innerHTML='';
+  const first=new Date(calY,calM,1).getDay();
+  const dim=new Date(calY,calM+1,0).getDate();
+  const todayStr=todayKey();const streak=getStreakSet();
+  for(let i=0;i<first;i++)gEl.innerHTML+=`<div class="cal-day empty"></div>`;
+  for(let d=1;d<=dim;d++){
+    const k=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dd=dayData(k);const isT=k===todayStr;
+    let cls='cal-day';
+    if(isT)cls+=' today';
+    else if(dd.goalMet)cls+=' goal-met';
+    else if(dd.totalSecs>0)cls+=' studied';
+    else if(k<=todayStr)cls+=' no-study';
+    if(streak.has(k))cls+=' streak-day';
+    gEl.innerHTML+=`<div class="${cls}" onclick="showDayDetail('${k}',${d})">${bn(d)}</div>`;
+  }
+}
+function getStreakSet(){const set=new Set();const t=new Date();for(let i=0;i<365;i++){const d=new Date(t);d.setDate(d.getDate()-i);const k=d.toISOString().slice(0,10);if(dayData(k).totalSecs>0)set.add(k);else break}return set}
+function changeMonth(dir){calM+=dir;if(calM>11){calM=0;calY++}if(calM<0){calM=11;calY--}renderCal();document.getElementById('cal-detail').style.display='none'}
+function showDayDetail(k,day){
+  const dd=dayData(k);const el=document.getElementById('cal-detail');el.style.display='block';
+  document.getElementById('cal-detail-title').textContent=`${bn(day)} ${BN_MONTHS[calM]} ${bn(calY)}`;
+  const body=document.getElementById('cal-detail-body');
+  if(!dd.totalSecs){body.innerHTML=`<div style="font-size:13px;color:var(--text3)">এই দিনে কোনো পড়া হয়নি।</div>`;return}
+  body.innerHTML=`<div style="font-size:14px;color:var(--text2);margin-bottom:10px">মোট: <strong style="color:var(--blue3)">${fmtHrMin(dd.totalSecs)}</strong>${dd.goalMet?' · <span style="color:var(--green)">লক্ষ্য পূরণ ✓</span>':''}</div>`;
+  dd.sessions.forEach(s=>{const sub=state.subjects.find(x=>x.id===s.subjectId)||{name:'অজানা',color:'#888'};body.innerHTML+=`<div class="session-item"><div class="session-dot" style="background:${sub.color}"></div><div class="session-name">${sub.name}</div><div class="session-dur">${fmtHrMin(s.secs)}</div></div>`});
+}
+
+// SUBJECTS PAGE
+function renderSubjectPage(){
+  const el=document.getElementById('subject-full-list');el.innerHTML='';
+  if(!state.subjects.length){el.innerHTML=`<div style="color:var(--text3);text-align:center;padding:20px">কোনো বিষয় নেই। একটি যোগ করুন!</div>`;return}
+  state.subjects.forEach(s=>{
+    const total=calcSubTotal(s.id);
+    el.innerHTML+=`<div class="session-item" style="padding:14px 0">
+      <div style="width:16px;height:16px;border-radius:50%;background:${s.color};flex-shrink:0"></div>
+      <div style="flex:1;font-size:15px;font-weight:600;color:var(--text)">${s.name}</div>
+      <div style="font-size:13px;color:var(--text2);margin-right:12px">${fmtHrMin(total)}</div>
+      <button class="btn btn-icon btn-sm" onclick="removeSub(${s.id})" style="color:var(--red);border-color:rgba(239,68,68,.25)"><i class="ti ti-trash" style="font-size:14px"></i></button>
+    </div>`;
+  });
+}
+
+function removeSub(id){
+  if(!confirm('এই বিষয়টি মুছে ফেলবেন?'))return;
+  state.subjects=state.subjects.filter(s=>s.id!==id);
+  if(activeSubId===id)activeSubId=null;
+  save();renderSubjectPage();
+}
+
+// SETTINGS
+function renderSettings(){
+  document.getElementById('goal-slider').value=state.goal;
+  document.getElementById('goal-disp').textContent=`${bn(state.goal)}ঘ`;
+  ['quotes','streak_notif'].forEach(k=>{
+    const el=document.getElementById('tog-'+k.replace('_notif',''));
+    if(el){el.classList.toggle('on',!!state.settings[k])}
+  });
+}
+function updateGoal(v){state.goal=parseInt(v);document.getElementById('goal-disp').textContent=`${bn(v)}ঘ`;save()}
+function toggleSetting(k,el){state.settings[k]=!state.settings[k];el.classList.toggle('on',state.settings[k]);save()}
+
+// ADD SUBJECT MODAL
+function openAddSubject(){
+  const row=document.getElementById('color-picker-row');row.innerHTML='';
+  COLORS.forEach((c,i)=>{row.innerHTML+=`<div class="clr${i===0?' sel':''}" style="background:${c}" onclick="pickColor('${c}',this)"></div>`});
+  selColor=COLORS[0];document.getElementById('new-sub-name').value='';
+  document.getElementById('modal-add-subject').classList.add('open');
+  setTimeout(()=>document.getElementById('new-sub-name').focus(),300);
+}
+function pickColor(c,el){selColor=c;document.querySelectorAll('.clr').forEach(d=>d.classList.remove('sel'));el.classList.add('sel')}
+function addSubject(){
+  const name=document.getElementById('new-sub-name').value.trim();if(!name){showNotif('⚠️','বিষয়ের নাম দিন');return}
+  state.subjects.push({id:state.nextId++,name,color:selColor});save();
+  closeModal('modal-add-subject');renderTimer();renderSubjectPage();
+  showNotif('✓',`"${name}" যোগ হয়েছে`);
+}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.getElementById('modal-add-subject').addEventListener('click',function(e){if(e.target===this)closeModal('modal-add-subject')});
+document.getElementById('new-sub-name').addEventListener('keydown',e=>{if(e.key==='Enter')addSubject()});
+
+// NOTIFICATION
+let notifTimer=null;
+function showNotif(icon,text){
+  const el=document.getElementById('notif');
+  document.getElementById('notif-icon').textContent=icon;
+  document.getElementById('notif-text').textContent=text;
+  el.classList.add('show');if(notifTimer)clearTimeout(notifTimer);
+  notifTimer=setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// EXPORT
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='study_tracker_data.json';a.click();
+}
+function clearAllData(){
+  if(!confirm('সব ডেটা মুছে ফেলবেন? এটি আর ফেরানো যাবে না!'))return;
+  Object.assign(state,def());save();renderDash();updateSidebarStreak();showNotif('🗑️','সব ডেটা মুছে ফেলা হয়েছে');
+}
+
+// INIT
+calY=new Date().getFullYear();calM=new Date().getMonth();
+setDates();applyQuote();renderDash();updateSidebarStreak();
+setInterval(()=>{if(timerIv)renderDash()},5000);
+</script>
+</body>
+</html>
